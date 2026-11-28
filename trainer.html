@@ -61,6 +61,8 @@ function checkEs(w,v){
   for(const c of cs)if(deacc(c.replace(ART,""))===deacc(u.replace(ART,"")))return{ok:false,html:`Почти! Ошибка в ударении или ñ. Правильно: <b>${esc(allEs(w))}</b>`};
   return{ok:false,html:`Неверно. Правильно: <b>${esc(allEs(w))}</b>`};
 }
+const bigEs=(w,v)=>{const u=cleanEs(v);if(!u)return true;return Math.min(...[w.es,...w.ea].map(cleanEs).flatMap(c=>[lev(u,c),lev(u,c.replace(ART,""))]))>1};
+const bigRu=(w,v)=>{const u=cleanRu(v);if(!u)return true;return Math.min(...[w.ru,...w.ru.split(/[,;]\s*/),...w.ra].map(cleanRu).filter(Boolean).map(c=>lev(u,c)))>1};
 function checkRu(w,v){
   const u=cleanRu(v),C=[w.ru,...w.ru.split(/[,;]\s*/),...w.ra].map(cleanRu).filter(Boolean);
   const also=w.ra.length?`<span class="note">Также подходит: ${esc(w.ra.join(", "))}</span>`:"";
@@ -102,10 +104,10 @@ function ask(w,kind,done,hd){
    :`<form id="f" autocomplete="off"><input type="text" id="in" placeholder="${toEs?"Ответ по-испански":"Ответ по-русски"}" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${toEs?"es":"ru"}" aria-label="Ваш ответ">${toEs?`<div class="acc" aria-label="Буквы с ударением">${"áéíóúñü¿¡".split("").map(c=>`<button type="button" data-ch="${c}">${c}</button>`).join("")}</div>`:""}`+act(`<button class="btn main" type="submit" id="ck">Проверить</button><button class="btn" type="button" id="idk">Не знаю</button>`)+`</form>`);
   const hint=t=>{const fb=$("#fb");fb.className="fb hint";fb.textContent=t};
   const clearHint=()=>{if(!fin){const fb=$("#fb");fb.className="fb";fb.textContent=""}};
-  const finish=(ok,html,override)=>{fin=true;const fb=$("#fb");fb.className="fb "+(ok?"ok":"bad");fb.innerHTML=`<div>${html}</div>`;
+  const finish=(ok,html,override,big)=>{fin=true;const fb=$("#fb");fb.className="fb "+(ok?"ok":"bad");fb.innerHTML=`<div>${html}</div>`;
     if(!ok)S.querySelector(".prompt").classList.add("shake");
     $("#btns").innerHTML=`<button class="btn main" type="button" id="nx">Дальше →</button>`+(override?`<button class="btn" type="button" id="ov">Я был прав</button>`:"");
-    let res=ok,gone=false;const go=()=>{if(gone)return;gone=true;cur=null;rec(w,res);done(res)};
+    let res=ok,gone=false;const go=()=>{if(gone)return;gone=true;cur=null;rec(w,res);done(res,!res&&!!big)};
     $("#nx").onclick=go;if(override)$("#ov").onclick=()=>{res=true;go()};
     cur={enter:go};$("#nx").focus({preventScroll:true});
   };
@@ -116,7 +118,7 @@ function ask(w,kind,done,hd){
       const b=bs[pick],o=opts[pick],ok=o.ok;
       bs.forEach((x,i)=>{x.disabled=true;x.classList.remove("sel");if(opts[i].ok)x.classList.add("ok")});if(!ok)b.classList.add("bad");
       if(ok)delete RETRY[rk];else RETRY[rk]=[o,...opts.filter(x=>!x.ok&&x!==o)].map(x=>({t:x.t,gl:x.gl||""}));saveRetry();
-      finish(ok,ok?"Верно!":`Правильно: <b>${esc(toEs?w.es:w.ru)}</b>${o.gl?`<span class="note">Вы выбрали ${esc(o.gl)}</span>`:""}`,false)};
+      finish(ok,ok?"Верно!":`Правильно: <b>${esc(toEs?w.es:w.ru)}</b>${o.gl?`<span class="note">Вы выбрали ${esc(o.gl)}</span>`:""}`,false,true)};
     bs.forEach((b,i)=>b.onclick=()=>choose(i));$("#ck").onclick=confirm;
     cur={key:k=>{if(bs[k-1])choose(k-1)},enter:confirm};
   }else{
@@ -124,8 +126,8 @@ function ask(w,kind,done,hd){
     S.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{inp.setRangeText(b.dataset.ch,inp.selectionStart,inp.selectionEnd,"end");inp.focus();clearHint()});
     const check=skip=>{if(fin)return;const v=inp.value;if(!skip&&!v.trim()){hint("Сначала введите ответ");inp.focus();return}
       inp.disabled=true;S.querySelectorAll("#f [data-ch]").forEach(b=>b.disabled=true);
-      if(skip)return finish(false,`Ответ: <b>${esc(toEs?allEs(w):w.ru)}</b>`,false);
-      const r=toEs?checkEs(w,v):checkRu(w,v);finish(r.ok,r.html,!toEs&&!r.ok)};
+      if(skip)return finish(false,`Ответ: <b>${esc(toEs?allEs(w):w.ru)}</b>`,false,true);
+      const r=toEs?checkEs(w,v):checkRu(w,v);finish(r.ok,r.html,!toEs&&!r.ok,!r.ok&&(toEs?bigEs(w,v):bigRu(w,v)))};
     $("#f").onsubmit=e=>{e.preventDefault();check(false)};$("#idk").onclick=()=>check(true);cur={};
   }
 }
@@ -154,33 +156,34 @@ function finishScreen(title,again,extra){
   $("#ag").onclick=again;const g=$("#gm");if(g)g.onclick=()=>go("mis");cur={enter:again};
 }
 function mix(list,isMis,sv){
-  const mode=isMis?"mis":"mix",K=["mc-ru-es","type-es-ru","type-ru-es"];let N,pool,q,learned;
+  const mode=isMis?"mis":"mix",K=["mc-ru-es","type-es-ru","type-ru-es"];let N,pool,q,learned,rev=false,revN=0,revDone=0,RV=new Set();
   const take=()=>shuffle(pool.splice(0,10)).map(w=>({w,st:0,f:0,wrong:false}));
-  if(sv){N=sv.N;learned=sv.learned;pool=byId(sv.pool);q=sv.q.filter(o=>W[o.id]).map(o=>({w:W[o.id],st:o.st,f:o.f,wrong:o.wrong}))}
+  if(sv){N=sv.N;learned=sv.learned;pool=byId(sv.pool);rev=!!sv.rev;revN=sv.revN||0;revDone=sv.revDone||0;RV=new Set((sv.rv||[]).filter(i=>W[i]));q=sv.q.filter(o=>W[o.id]).map(o=>({w:W[o.id],st:o.st,f:o.f,wrong:o.wrong}))}
   else{pool=order(list,isMis);N=pool.length;learned=0;q=take()}
   const nL=()=>isMis?learned:W.filter(w=>status(w)==="learned").length,nN=isMis?N:W.length,lab=isMis?"Исправлено":"Выучено";
   const step=()=>{
-    if(!q.length){if(pool.length)q=take();else{clearRun(mode);return finishScreen(`Все ${N} ${plural(N,"слово","слова","слов")} пройдены!`,()=>start(mode,null),"Каждое слово прошло три этапа.")}}
-    saveRun(mode,{N,learned,pool:ids(pool),q:q.map(x=>({id:x.w.id,st:x.st,f:x.f,wrong:x.wrong})),info:`${isMis?"Ошибки":"Микс"}: ${lab.toLowerCase()} ${nL()} из ${nN}`});
+    if(!q.length){if(pool.length)q=take();else if(!rev&&RV.size){rev=true;q=shuffle(byId([...RV])).map(w=>({w,st:0,f:0,wrong:false}));revN=q.length;revDone=0;RV.clear()}
+      else{clearRun(mode);return finishScreen(`Все ${N} ${plural(N,"слово","слова","слов")} пройдены!`,()=>start(mode,null),revN?`Слова с ошибками повторены в конце: ${revN}.`:"")}}
+    saveRun(mode,{N,learned,pool:ids(pool),q:q.map(x=>({id:x.w.id,st:x.st,f:x.f,wrong:x.wrong})),rev,revN,revDone,rv:[...RV],info:rev?`${isMis?"Ошибки":"Микс"}: повторение ${revDone} из ${revN}`:`${isMis?"Ошибки":"Микс"}: ${lab.toLowerCase()} ${nL()} из ${nN}`});
     const it=q.shift();
-    const dots=`<span class="dots" title="Этап ${it.st+1} из 3">${[0,1,2].map(k=>`<b class="${k<it.st?"on":k===it.st?"now":""}"></b>`).join("")} этап ${it.st+1} из 3</span>`;
-    ask(it.w,K[it.st],ok=>{
-      if(ok){it.wrong=false;it.st++;if(it.st>=3){learned++;if(isMis)delMis(it.w)}else q.push(it)}
-      else{it.f++;it.wrong=true;addMis(it.w);q.splice(Math.min([5,3,2,1][Math.min(it.f-1,3)],q.length),0,it)}
+    ask(it.w,K[it.st],(ok,big)=>{
+      if(ok){it.wrong=false;it.st++;if(it.st>=3){if(rev)revDone++;else learned++;if(isMis)delMis(it.w)}else q.push(it)}
+      else{if(big&&!rev)RV.add(it.w.id);it.f++;it.wrong=true;addMis(it.w);q.splice(Math.min([5,3,2,1][Math.min(it.f-1,3)],q.length),0,it)}
       if(pool.length&&q.length<=20&&!q.some(x=>x.st===0)){const m=take(),r=[],n=Math.max(q.length,m.length);for(let k=0;k<n;k++){if(m[k])r.push(m[k]);if(q[k])r.push(q[k])}q=r}
       step();
-    },head(nL()/nN*100,`${lab} ${nL()} из ${nN}`,dots));
+    },rev?head(revDone/revN*100,`Повторение ошибок: ${revDone} из ${revN}`,""):head(nL()/nN*100,`${lab} ${nL()} из ${nN}`,""));
   };step();
 }
 function linear(kind,sv){
-  let q,N,n,first,seen;
-  if(sv){q=byId(sv.q);N=sv.N;n=sv.n;first=sv.first;seen=new Set(sv.seen)}else{q=order(W);N=q.length;n=0;first=0;seen=new Set()}
+  let q,N,n,first,seen,rev=false,revN=0,revDone=0,RV=new Set();
+  if(sv){q=byId(sv.q);N=sv.N;n=sv.n;first=sv.first;seen=new Set(sv.seen);rev=!!sv.rev;revN=sv.revN||0;revDone=sv.revDone||0;RV=new Set((sv.rv||[]).filter(i=>W[i]))}else{q=order(W);N=q.length;n=0;first=0;seen=new Set()}
   const name=MODES.find(x=>x[0]===kind)[1];
-  const step=()=>{if(!q.length){clearRun(kind);return finishScreen(`С первого раза: ${first} из ${N}`,()=>start(kind,null))}
-    saveRun(kind,{q:ids(q),N,n,first,seen:[...seen],info:`${name}: пройдено ${n} из ${N}`});
+  const step=()=>{if(!q.length){if(!rev&&RV.size){rev=true;q=shuffle(byId([...RV]));revN=q.length;revDone=0;RV.clear()}
+      else{clearRun(kind);return finishScreen(`С первого раза: ${first} из ${N}`,()=>start(kind,null),revN?`Слова с ошибками повторены в конце: ${revN}.`:"")}}
+    saveRun(kind,{q:ids(q),N,n,first,seen:[...seen],rev,revN,revDone,rv:[...RV],info:rev?`${name}: повторение ${revDone} из ${revN}`:`${name}: пройдено ${n} из ${N}`});
     const w=q.shift();
-    ask(w,kind,ok=>{if(!seen.has(w.id)){seen.add(w.id);if(ok)first++}if(ok)n++;else{addMis(w);q.splice(Math.min(5,q.length),0,w)}step()},
-      head(n/N*100,`Пройдено ${n} из ${N}`,`С первого раза: ${first}`))};
+    ask(w,kind,(ok,big)=>{if(rev){if(ok)revDone++}else{if(!seen.has(w.id)){seen.add(w.id);if(ok)first++}if(ok)n++;if(big)RV.add(w.id)}if(!ok){addMis(w);q.splice(Math.min(5,q.length),0,w)}step()},
+      rev?head(revDone/revN*100,`Повторение ошибок: ${revDone} из ${revN}`,`С первого раза: ${first} из ${N}`):head(n/N*100,`Пройдено ${n} из ${N}`,`С первого раза: ${first}`))};
   step();
 }
 function cards(front,sv){
@@ -231,7 +234,7 @@ function listAll(){
     STATS={};store.del(SK);MODES.forEach(m=>clearRun(m[0]));MIS.clear();saveMis();updProg();listAll()};
   cur=null;
 }
-const MODES=[["mix","Микс","Слова идут волнами по 10: у каждого три этапа — выбор по-испански, перевод на русский, перевод на испанский. Когда вся десятка прошла первый этап, добавляются 10 новых, так что в работе до 30 слов на разных этапах. Ошибка — слово вернётся через несколько ответов. Сначала идут слабые и новые слова."],["cards","Карточки","Посмотрите слово, переверните карточку и честно отметьте, знаете ли вы его."],["mc-ru-es","Выбор: рус → исп","Видите русское слово, выбираете испанское из четырёх похожих вариантов и нажимаете «Проверить». С клавиатуры: 1–4 и Enter."],["mc-es-ru","Выбор: исп → рус","Видите испанское слово, выбираете русский перевод и нажимаете «Проверить»."],["type-es-ru","Ввод: исп → рус","Видите испанское слово, пишете перевод по-русски. Опечатки прощаются, есть кнопка «Я был прав»."],["type-ru-es","Ввод: рус → исп","Видите русское слово, пишете по-испански. Артикль можно не писать, но ударения обязательны."],["pairs","Пары","Соедините пять похожих испанских слов с их переводами."],["mis","Ошибки","Слова, в которых вы ошиблись, в микс-режиме."],["list","Все слова","Весь словарь набора и ваш прогресс по каждому слову."]];
+const MODES=[["mix","Микс","Слова идут волнами по 10: у каждого три этапа — выбор по-испански, перевод на русский, перевод на испанский. Когда вся десятка прошла первый этап, добавляются 10 новых, так что в работе до 30 слов на разных этапах. Ошибка — слово вернётся через несколько ответов. Слова, где ошибка больше чем в одной букве, ещё раз повторяются в самом конце. Сначала идут слабые и новые слова."],["cards","Карточки","Посмотрите слово, переверните карточку и честно отметьте, знаете ли вы его."],["mc-ru-es","Выбор: рус → исп","Видите русское слово, выбираете испанское из четырёх похожих вариантов и нажимаете «Проверить». С клавиатуры: 1–4 и Enter."],["mc-es-ru","Выбор: исп → рус","Видите испанское слово, выбираете русский перевод и нажимаете «Проверить»."],["type-es-ru","Ввод: исп → рус","Видите испанское слово, пишете перевод по-русски. Опечатки прощаются, есть кнопка «Я был прав»."],["type-ru-es","Ввод: рус → исп","Видите русское слово, пишете по-испански. Артикль можно не писать, но ударения обязательны."],["pairs","Пары","Соедините пять похожих испанских слов с их переводами."],["mis","Ошибки","Слова, в которых вы ошиблись, в микс-режиме."],["list","Все слова","Весь словарь набора и ваш прогресс по каждому слову."]];
 function updChips(){const c=document.querySelector('[data-m="mis"]');if(c)c.textContent="Ошибки"+(MIS.size?` (${MIS.size})`:"")}
 function start(m,sv){
   cur=null;
