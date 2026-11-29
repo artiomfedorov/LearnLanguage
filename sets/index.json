@@ -1,5 +1,5 @@
 {
-  "latest": "coco-4",
+  "latest": "59",
   "sets": [
     {
       "id": "57-58",
@@ -14,6 +14,13 @@
       "sub": "словарь Quizlet «COCO – Parte 4»",
       "lang": "es-ES",
       "date": "2026-11-27"
+    },
+    {
+      "id": "59",
+      "title": "Лекция 59",
+      "sub": "словарь лекции 59 (с COCO – Parte 5)",
+      "lang": "es-ES",
+      "date": "2026-11-29"
     }
   ]
 }
