@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#f28a17">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 </head>
 <body>
 <div class="wrap">
@@ -26,6 +26,12 @@
     <main class="stage" id="stage" aria-live="polite"></main>
     <section class="stage hv" id="hv" hidden aria-label="Прошлый ответ"></section>
   </div>
+  <div class="dr-ov" id="drov" hidden></div>
+  <aside class="drawer" id="dr" hidden role="dialog" aria-modal="true" aria-labelledby="drt">
+    <div class="dr-head"><h2 id="drt">Словарь</h2><button class="dr-x" type="button" id="drx" aria-label="Закрыть словарь">✕</button></div>
+    <input type="search" id="drq" placeholder="Поиск по-испански или по-русски" autocomplete="off" spellcheck="false" aria-label="Поиск по словарю">
+    <div class="dr-body" id="drb"></div>
+  </aside>
   <p class="foot">Прогресс и ошибки хранятся только в этом браузере: на другом устройстве будет свой прогресс.</p>
 </div>
 <script>
@@ -96,7 +102,14 @@ function distractors(w,toEs){
   W.forEach(x=>{if(x.id!==w.id)add(toEs?x.es:x.ru,toEs?`«${x.es}» — это «${x.ru}»`:`«${x.ru}» — это ${x.es}`,sc(x.es,x.ru),toEs?esSet(x):ruSet(x))});
   c.sort((a,b)=>b.s-a.s);return shuffle(c.slice(0,5)).slice(0,3);
 }
-let cur=null,curMode="mix",hvI=-1,hvCur=null;
+let cur=null,curMode="mix",hvI=-1,hvCur=null,drFrom=null;
+const DB=`<button class="link dbtn" type="button" id="db" aria-haspopup="dialog">Словарь (${W.length})</button>`;
+const drNorm=x=>deacc(x.toLowerCase().replace(/ё/g,"е"));
+function drList(){const f=drNorm($("#drq").value.trim()),rows=W.filter(w=>!f||drNorm(w.es+" "+w.ru+" "+w.ra.join(" ")+" "+w.ea.join(" ")).includes(f));
+  $("#drb").innerHTML=rows.length?`<table><tbody>${rows.map(w=>{const k=status(w);return `<tr><td><b>${esc(w.es)}</b>${w.ea.length?`<span class="note">${esc(w.ea.join(", "))}</span>`:""}</td><td>${esc(w.ru)}${w.ra.length?`<span class="note">${esc(w.ra.join(", "))}</span>`:""}</td><td class="st"><span class="tag t-${k}">${TAG[k]}</span></td></tr>`}).join("")}</tbody></table>`:`<p class="sub">Ничего не нашлось</p>`}
+function drOpen(){drFrom=document.activeElement;$("#drt").textContent=`Словарь · ${W.length} ${plural(W.length,"слово","слова","слов")}`;$("#drq").value="";drList();$("#drov").hidden=false;$("#dr").hidden=false;document.body.classList.add("dr-on");requestAnimationFrame(()=>requestAnimationFrame(()=>$("#dr").classList.add("open")));$("#drx").focus({preventScroll:true})}
+function drClose(){if($("#dr").hidden)return;$("#dr").classList.remove("open");$("#drov").hidden=true;document.body.classList.remove("dr-on");setTimeout(()=>{if(!$("#dr").classList.contains("open"))$("#dr").hidden=true},200);if(drFrom&&document.contains(drFrom))drFrom.focus({preventScroll:true})}
+
 const HK=m=>"espanol-hist-"+SET.id+"-"+m,HIST={};
 const hist=m=>HIST[m]||(HIST[m]=store.get(HK(m))||[]);
 function histAdd(res,ok){const inp=$("#in");if(inp)inp.setAttribute("value",inp.value);
@@ -104,8 +117,8 @@ function histAdd(res,ok){const inp=$("#in");if(inp)inp.setAttribute("value",inp.
   if(res&&!ok){const n=c.querySelector(".fb");if(n)n.insertAdjacentHTML("beforeend",`<div class="note">Засчитано кнопкой «Я был прав»</div>`)}
   const h=hist(curMode);h.push(c.innerHTML);if(h.length>30)h.splice(0,h.length-30);store.set(HK(curMode),h);nav()}
 function nav(){const N=$("#hnav"),h=hist(curMode);
-  if(hvI<0){N.innerHTML=h.length?`<button class="link" type="button" id="hb">‹ Прошлые ответы</button>`:"";const b=$("#hb");if(b)b.onclick=()=>hvShow(h.length-1);return}
-  N.innerHTML=`<button class="link" type="button" id="hp" ${hvI?"":"disabled"}>‹ Раньше</button><span class="hpos">Прошлый ответ ${hvI+1} из ${h.length} · только просмотр</span><button class="link" type="button" id="hn" ${hvI<h.length-1?"":"disabled"}>Позже ›</button><button class="btn main" type="button" id="hc">К текущему заданию</button>`;
+  if(hvI<0){N.innerHTML=(h.length?`<button class="link" type="button" id="hb">‹ Прошлые ответы</button>`:"")+DB;$("#db").onclick=drOpen;const b=$("#hb");if(b)b.onclick=()=>hvShow(h.length-1);return}
+  N.innerHTML=`<button class="link" type="button" id="hp" ${hvI?"":"disabled"}>‹ Раньше</button><span class="hpos">Прошлый ответ ${hvI+1} из ${h.length} · только просмотр</span><button class="link" type="button" id="hn" ${hvI<h.length-1?"":"disabled"}>Позже ›</button><button class="btn main" type="button" id="hc">К текущему заданию</button>`+DB;$("#db").onclick=drOpen;
   $("#hp").onclick=()=>hvShow(hvI-1);$("#hn").onclick=()=>hvShow(hvI+1);$("#hc").onclick=hvBack}
 function hvShow(i){const h=hist(curMode);if(i<0||i>=h.length)return;if(hvI<0)hvCur=cur;hvI=i;cur=null;
   const v=$("#hv");v.innerHTML=`<div class="ro">${h[i]}</div>`;v.hidden=false;S.hidden=true;nav();$("#hc").focus({preventScroll:true})}
@@ -286,7 +299,9 @@ function go(m){if(location.hash!=="#"+m)location.hash=m;else run(m)}
 migrate();
 $("#modes").innerHTML=MODES.map(([k,t])=>`<button class="chip" type="button" data-m="${k}" aria-pressed="false">${t}</button>`).join("");
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>go(c.dataset.m));
-document.addEventListener("keydown",e=>{if(hvI>=0){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();hvBack()}else if(e.key==="ArrowLeft")hvShow(hvI-1);else if(e.key==="ArrowRight")hvShow(hvI+1);return}
+$("#drx").onclick=drClose;$("#drov").onclick=drClose;$("#drq").oninput=drList;
+document.addEventListener("keydown",e=>{if(!$("#dr").hidden){if(e.key==="Escape"){e.preventDefault();drClose()}else if(e.key==="Tab"){const f=[$("#drx"),$("#drq")];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[1].focus()}else if(!e.shiftKey&&document.activeElement===f[1]){e.preventDefault();f[0].focus()}}return}
+  if(hvI>=0){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();hvBack()}else if(e.key==="ArrowLeft")hvShow(hvI-1);else if(e.key==="ArrowRight")hvShow(hvI+1);return}
   if(!cur)return;
   if(e.key==="Enter"&&cur.enter&&(!(e.target instanceof HTMLButtonElement)||e.target.classList.contains("opt"))){e.preventDefault();cur.enter()}
   else if(cur.key&&/^[1-4]$/.test(e.key)&&!(e.target instanceof HTMLInputElement))cur.key(+e.key)});

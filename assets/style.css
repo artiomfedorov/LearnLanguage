@@ -85,3 +85,14 @@ input[type=text]{min-height:46px;padding:10px 12px}.acc{gap:4px;margin-top:6px}.
 .hnav{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;min-height:44px;margin-bottom:4px}.hnav .link:disabled{opacity:.35;cursor:default}.hpos{font-size:14px;color:var(--muted);flex:1 1 auto}.hnav .btn{margin-left:auto}
 .hv{border-style:dashed}.ro{pointer-events:none;user-select:text}.ro .acc{display:none}
 @media(max-width:600px){.hnav .btn{width:100%;margin-left:0}.hpos{order:-1;flex-basis:100%;font-size:13px}}
+.dbtn{margin-left:auto}.hnav .btn~.dbtn,.hnav .btn+.dbtn{margin-left:0}
+.dr-ov{position:fixed;inset:0;background:rgb(20 8 30/.35);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--card);border-left:1.5px solid var(--line);z-index:21;display:flex;flex-direction:column;gap:12px;padding:18px 18px 0;transform:translateX(100%);transition:transform .2s ease;box-shadow:-12px 0 32px rgb(0 0 0/.12)}
+.drawer.open{transform:none}.dr-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dr-head h2{margin:0;font:800 20px/1.2 "Nunito",sans-serif}
+.dr-x{font:inherit;font-size:20px;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
+#drq{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.dr-body{overflow:auto;flex:1;padding-bottom:18px;overscroll-behavior:contain}.dr-body table{width:100%;border-collapse:collapse;font-size:15px}.dr-body td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}.dr-body td .note{display:block;color:var(--muted)}.dr-body .st{text-align:right;white-space:nowrap}
+body.dr-on{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+@media(max-width:600px){.drawer{padding:12px 12px 0}.dr-body table{font-size:14px}.dbtn{margin-left:auto}}
+.drawer[hidden],.dr-ov[hidden]{display:none}
