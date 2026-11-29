@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#f28a17">
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -21,7 +21,11 @@
   <p class="sub" id="sub">Загружаю слова…</p>
   <nav class="modes" id="modes" aria-label="Режимы"></nav>
   <p class="desc" id="desc"></p>
-  <main class="stage" id="stage" aria-live="polite"></main>
+  <div class="stagebox">
+    <div class="hnav" id="hnav"></div>
+    <main class="stage" id="stage" aria-live="polite"></main>
+    <section class="stage hv" id="hv" hidden aria-label="Прошлый ответ"></section>
+  </div>
   <p class="foot">Прогресс и ошибки хранятся только в этом браузере: на другом устройстве будет свой прогресс.</p>
 </div>
 <script>
@@ -63,12 +67,14 @@ function checkEs(w,v){
   return{ok:false,html:`Неверно. Правильно: <b>${esc(allEs(w))}</b>`};
 }
 const bigEs=(w,v)=>{const u=cleanEs(v);if(!u)return true;return Math.min(...[w.es,...w.ea].map(cleanEs).flatMap(c=>[lev(u,c),lev(u,c.replace(ART,""))]))>1};
-const bigRu=(w,v)=>{const u=cleanRu(v);if(!u)return true;return Math.min(...[w.ru,...w.ru.split(/[,;]\s*/),...w.ra].map(cleanRu).filter(Boolean).map(c=>lev(u,c)))>1};
+const bag=s=>s.split(" ").sort().join(" ");
+const bigRu=(w,v)=>{const u=cleanRu(v);if(!u)return true;return Math.min(...[w.ru,...w.ru.split(/[,;]\s*/),...w.ra].map(cleanRu).filter(Boolean).flatMap(c=>[lev(u,c),lev(bag(u),bag(c))]))>1};
 function checkRu(w,v){
   const u=cleanRu(v),C=[w.ru,...w.ru.split(/[,;]\s*/),...w.ra].map(cleanRu).filter(Boolean);
   const also=w.ra.length?`<span class="note">Также подходит: ${esc(w.ra.join(", "))}</span>`:"";
   if(C.includes(u))return{ok:true,html:`Верно! <span class="note">${esc(w.ru)}</span>`};
-  for(const c of C){const t=c.length>=9?2:c.length>=5?1:0;if(t&&lev(u,c)<=t)return{ok:true,html:`Засчитано, но с опечаткой. Правильно: <b>${esc(w.ru)}</b>`}}
+  for(const c of C)if(c.includes(" ")&&bag(u)===bag(c))return{ok:true,html:`Верно! <span class="note">${esc(w.ru)}</span>`};
+  for(const c of C){const t=c.length>=9?2:c.length>=5?1:0;if(t&&(lev(u,c)<=t||(c.includes(" ")&&lev(bag(u),bag(c))<=t)))return{ok:true,html:`Засчитано, но с опечаткой. Правильно: <b>${esc(w.ru)}</b>`}}
   return{ok:false,html:`Неверно. Правильно: <b>${esc(w.ru)}</b>${also}`};
 }
 const ruSet=w=>new Set([w.ru,...w.ru.split(/[,;]\s*/),...w.ra].map(cleanRu).filter(Boolean));
@@ -90,7 +96,20 @@ function distractors(w,toEs){
   W.forEach(x=>{if(x.id!==w.id)add(toEs?x.es:x.ru,toEs?`«${x.es}» — это «${x.ru}»`:`«${x.ru}» — это ${x.es}`,sc(x.es,x.ru),toEs?esSet(x):ruSet(x))});
   c.sort((a,b)=>b.s-a.s);return shuffle(c.slice(0,5)).slice(0,3);
 }
-let cur=null;
+let cur=null,curMode="mix",hvI=-1,hvCur=null;
+const HK=m=>"espanol-hist-"+SET.id+"-"+m,HIST={};
+const hist=m=>HIST[m]||(HIST[m]=store.get(HK(m))||[]);
+function histAdd(res,ok){const inp=$("#in");if(inp)inp.setAttribute("value",inp.value);
+  const c=S.cloneNode(true);c.querySelectorAll("#btns,.meta,.bar").forEach(e=>e.remove());c.querySelectorAll(".shake").forEach(e=>e.classList.remove("shake"));c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  if(res&&!ok){const n=c.querySelector(".fb");if(n)n.insertAdjacentHTML("beforeend",`<div class="note">Засчитано кнопкой «Я был прав»</div>`)}
+  const h=hist(curMode);h.push(c.innerHTML);if(h.length>30)h.splice(0,h.length-30);store.set(HK(curMode),h);nav()}
+function nav(){const N=$("#hnav"),h=hist(curMode);
+  if(hvI<0){N.innerHTML=h.length?`<button class="link" type="button" id="hb">‹ Прошлые ответы</button>`:"";const b=$("#hb");if(b)b.onclick=()=>hvShow(h.length-1);return}
+  N.innerHTML=`<button class="link" type="button" id="hp" ${hvI?"":"disabled"}>‹ Раньше</button><span class="hpos">Прошлый ответ ${hvI+1} из ${h.length} · только просмотр</span><button class="link" type="button" id="hn" ${hvI<h.length-1?"":"disabled"}>Позже ›</button><button class="btn main" type="button" id="hc">К текущему заданию</button>`;
+  $("#hp").onclick=()=>hvShow(hvI-1);$("#hn").onclick=()=>hvShow(hvI+1);$("#hc").onclick=hvBack}
+function hvShow(i){const h=hist(curMode);if(i<0||i>=h.length)return;if(hvI<0)hvCur=cur;hvI=i;cur=null;
+  const v=$("#hv");v.innerHTML=`<div class="ro">${h[i]}</div>`;v.hidden=false;S.hidden=true;nav();$("#hc").focus({preventScroll:true})}
+function hvBack(){if(hvI<0)return;hvI=-1;$("#hv").hidden=true;$("#hv").innerHTML="";S.hidden=false;cur=hvCur;hvCur=null;nav();const f=S.querySelector("#in:not(:disabled)")||S.querySelector("#nx");if(f)f.focus({preventScroll:true})}
 const head=(pct,l,r)=>`<div class="meta"><span>${l}</span><span>${r}</span></div><div class="bar"><i style="width:${Math.round(pct)}%"></i></div>`;
 const LBL={"mc-ru-es":"Выберите перевод на испанский","mc-es-ru":"Выберите перевод на русский","type-es-ru":"Напишите перевод по-русски","type-ru-es":"Напишите перевод по-испански"};
 function ask(w,kind,done,hd,canMark){
@@ -108,7 +127,7 @@ function ask(w,kind,done,hd,canMark){
   const finish=(ok,html,override,big)=>{fin=true;const fb=$("#fb");fb.className="fb "+(ok?"ok":"bad");fb.innerHTML=`<div>${html}</div>`;
     if(!ok)S.querySelector(".prompt").classList.add("shake");
     $("#btns").innerHTML=`<button class="btn main" type="button" id="nx">Дальше →</button>`+(override?`<button class="btn" type="button" id="ov">Я был прав</button>`:"")+(ok&&canMark&&kind==="type-ru-es"?`<button class="btn" type="button" id="mk" aria-pressed="false">На повтор в конце</button>`:"");
-    let res=ok,gone=false,marked=false;const go=()=>{if(gone)return;gone=true;cur=null;rec(w,res);done(res,marked||(!res&&!!big))};
+    let res=ok,gone=false,marked=false;const go=()=>{if(gone)return;gone=true;cur=null;rec(w,res);histAdd(res,ok);done(res,marked||(!res&&!!big))};
     const mk=$("#mk");if(mk)mk.onclick=()=>{marked=!marked;mk.setAttribute("aria-pressed",marked);mk.textContent=marked?"✓ Будет повтор в конце":"На повтор в конце";$("#nx").focus({preventScroll:true})};
     $("#nx").onclick=go;if(override)$("#ov").onclick=()=>{res=true;go()};
     cur={enter:go};$("#nx").focus({preventScroll:true});
@@ -159,6 +178,8 @@ const loadRun=m=>{const o=store.get(runKey(m));if(!o)return null;
 const clearRun=m=>store.del(runKey(m));
 const migrate=()=>{try{localStorage.setItem(MK,JSON.stringify([...MIS].map(i=>W[i].es)))}catch(e){}MODES.forEach(([m])=>{const o=store.get(runKey(m));if(o&&o.v!==2&&o.sig===SIG){const r=loadRun(m);delete r.added;delete r.lost;saveRun(m,r)}})};
 const ids=a=>a.map(w=>w.id),byId=a=>a.map(i=>W[i]).filter(Boolean);
+function interlude(n,cb){S.innerHTML=`<div class="end"><div class="big">Отлично, все слова пройдены!</div><p class="sub">А теперь отдельно повторим ${n} ${plural(n,"слово","слова","слов")} — с ошибками и отмеченные вами.</p><div class="row"><button class="btn main" type="button" id="gr">Повторить</button></div></div>`;$("#gr").onclick=cb;cur={enter:cb};$("#gr").focus({preventScroll:true})}
+function setLearned(w){const s=Object.assign({},stat(w));if(s.s<3){s.s=3;STATS[w.es]=s;store.set(SK,STATS);updProg()}}
 function finishScreen(title,again,extra){
   S.innerHTML=`<div class="end"><div class="big">${title}</div><p class="sub">${extra||""}</p><div class="row"><button class="btn main" type="button" id="ag">Ещё раз</button>${MIS.size?`<button class="btn" type="button" id="gm">Повторить ошибки (${MIS.size})</button>`:""}</div></div>`;
   $("#ag").onclick=again;const g=$("#gm");if(g)g.onclick=()=>go("mis");cur={enter:again};
@@ -171,17 +192,18 @@ function mix(list,isMis,sv){
   else{pool=order(list,isMis);N=pool.length;learned=0;q=take()}
   const nL=()=>isMis?learned:W.filter(w=>status(w)==="learned").length,nN=isMis?N:W.length,lab=isMis?"Исправлено":"Выучено";
   const step=()=>{
-    if(!q.length){if(pool.length)q=take();else if(!rev&&RV.size){rev=true;q=shuffle(byId([...RV])).map(w=>({w,st:2,f:0,wrong:false}));revN=q.length;revDone=0;RV.clear()}
+    if(!q.length){if(pool.length)q=take();else if(!rev&&RV.size){rev=true;q=shuffle(byId([...RV])).map(w=>({w,st:2,f:0,wrong:false}));revN=q.length;revDone=0;RV.clear();return interlude(revN,step)}
       else{clearRun(mode);return finishScreen(`Все ${N} ${plural(N,"слово","слова","слов")} пройдены!`,()=>start(mode,null),revN?`Повторено в конце: ${revN} ${plural(revN,"слово","слова","слов")}.`:"")}}
     saveRun(mode,{N,learned,pool:ids(pool),q:q.map(x=>({id:x.w.id,st:x.st,f:x.f,wrong:x.wrong})),rev,revN,revDone,rv:[...RV],info:rev?`${isMis?"Ошибки":"Микс"}: повторение ${revDone} из ${revN}`:`${isMis?"Ошибки":"Микс"}: ${lab.toLowerCase()} ${nL()} из ${nN}`});
-    const it=q.shift();
+    const it=q.shift(),prevS=stat(it.w).s;
     ask(it.w,K[it.st],(ok,big)=>{
       if(big&&!rev)RV.add(it.w.id);
-      if(ok){it.wrong=false;it.st++;if(it.st>=3){if(rev)revDone++;else learned++;if(isMis)delMis(it.w)}else q.push(it)}
+      if(rev&&!ok&&prevS>=3){STATS[it.w.es].s=prevS;store.set(SK,STATS);updProg()}
+      if(ok){it.wrong=false;it.st++;if(it.st>=3){if(rev)revDone++;else{learned++;setLearned(it.w)}if(isMis)delMis(it.w)}else q.push(it)}
       else{it.f++;it.wrong=true;addMis(it.w);q.splice(Math.min([5,3,2,1][Math.min(it.f-1,3)],q.length),0,it)}
       if(pool.length&&q.length<=20&&!q.some(x=>x.st===0)){const m=take(),r=[],n=Math.max(q.length,m.length);for(let k=0;k<n;k++){if(m[k])r.push(m[k]);if(q[k])r.push(q[k])}q=r}
       step();
-    },rev?head(revDone/revN*100,`Повторение в конце: ${revDone} из ${revN}`,""):head(nL()/nN*100,`${lab} ${nL()} из ${nN}`,""),!rev);
+    },rev?head(revDone/revN*100,`Повторение в конце: ${revDone} из ${revN}`,""):head(nL()/nN*100,`${lab} ${nL()} из ${nN}`,""),!rev&&!RV.has(it.w.id));
   };step();
 }
 function linear(kind,sv){
@@ -189,12 +211,12 @@ function linear(kind,sv){
   if(sv){q=byId(sv.q);N=sv.N;n=sv.n;first=sv.first;seen=new Set(sv.seen);rev=!!sv.rev;revN=sv.revN||0;revDone=sv.revDone||0;RV=new Set((sv.rv||[]).filter(i=>W[i]));N-=sv.lost;
     if(sv.added.length){if(rev){q.forEach(w=>RV.add(w.id));q=[];rev=false;revN=0;revDone=0}q.push(...shuffle(byId(sv.added)));N+=sv.added.length}}else{q=order(W);N=q.length;n=0;first=0;seen=new Set()}
   const name=MODES.find(x=>x[0]===kind)[1];
-  const step=()=>{if(!q.length){if(!rev&&RV.size){rev=true;q=shuffle(byId([...RV]));revN=q.length;revDone=0;RV.clear()}
+  const step=()=>{if(!q.length){if(!rev&&RV.size){rev=true;q=shuffle(byId([...RV]));revN=q.length;revDone=0;RV.clear();return interlude(revN,step)}
       else{clearRun(kind);return finishScreen(`С первого раза: ${first} из ${N}`,()=>start(kind,null),revN?`Повторено в конце: ${revN} ${plural(revN,"слово","слова","слов")}.`:"")}}
     saveRun(kind,{q:ids(q),N,n,first,seen:[...seen],rev,revN,revDone,rv:[...RV],info:rev?`${name}: повторение ${revDone} из ${revN}`:`${name}: пройдено ${n} из ${N}`});
     const w=q.shift();
     ask(w,rev?"type-ru-es":kind,(ok,big)=>{if(rev){if(ok)revDone++}else{if(!seen.has(w.id)){seen.add(w.id);if(ok)first++}if(ok)n++;if(big)RV.add(w.id)}if(!ok){addMis(w);q.splice(Math.min(5,q.length),0,w)}step()},
-      rev?head(revDone/revN*100,`Повторение в конце: ${revDone} из ${revN}`,`С первого раза: ${first} из ${N}`):head(n/N*100,`Пройдено ${n} из ${N}`,`С первого раза: ${first}`),!rev)};
+      rev?head(revDone/revN*100,`Повторение в конце: ${revDone} из ${revN}`,`С первого раза: ${first} из ${N}`):head(n/N*100,`Пройдено ${n} из ${N}`,`С первого раза: ${first}`),!rev&&!RV.has(w.id))};
   step();
 }
 function cards(front,sv){
@@ -242,17 +264,17 @@ function listAll(){
   <table><tbody>${rows.map(w=>{const s=stat(w),k=status(w);return `<tr><td>${esc(w.es)}</td><td>${esc(w.ru)}</td><td class="st"><span class="tag t-${k}">${TAG[k]}</span>${s.r+s.w?`<span class="cnt">${s.r} ✓ · ${s.w} ✗</span>`:""}</td></tr>`}).join("")}</tbody></table>`;
   let armed=false;const r=$("#rst");
   r.onclick=()=>{if(!armed){armed=true;r.textContent="Точно сбросить? Нажмите ещё раз";return}
-    STATS={};store.del(SK);MODES.forEach(m=>clearRun(m[0]));MIS.clear();saveMis();updProg();listAll()};
+    STATS={};store.del(SK);MODES.forEach(m=>{clearRun(m[0]);store.del(HK(m[0]));HIST[m[0]]=[]});nav();MIS.clear();saveMis();updProg();listAll()};
   cur=null;
 }
-const MODES=[["mix","Микс","Слова идут волнами по 10: у каждого три этапа — выбор по-испански, перевод на русский, перевод на испанский. Когда вся десятка прошла первый этап, добавляются 10 новых, так что в работе до 30 слов на разных этапах. Ошибка — слово вернётся через несколько ответов. Слова, где ошибка больше чем в одной букве, ещё раз повторяются в самом конце; после верного ответа по-испански слово можно отправить туда кнопкой «На повтор в конце». В конце слова повторяются только вводом по-испански. Сначала идут слабые и новые слова."],["cards","Карточки","Посмотрите слово, переверните карточку и честно отметьте, знаете ли вы его."],["mc-ru-es","Выбор: рус → исп","Видите русское слово, выбираете испанское из четырёх похожих вариантов и нажимаете «Проверить». С клавиатуры: 1–4 и Enter."],["mc-es-ru","Выбор: исп → рус","Видите испанское слово, выбираете русский перевод и нажимаете «Проверить»."],["type-es-ru","Ввод: исп → рус","Видите испанское слово, пишете перевод по-русски. Опечатки прощаются, есть кнопка «Я был прав»."],["type-ru-es","Ввод: рус → исп","Видите русское слово, пишете по-испански. Артикль можно не писать, но ударения обязательны."],["pairs","Пары","Соедините пять похожих испанских слов с их переводами."],["mis","Ошибки","Слова, в которых вы ошиблись, в микс-режиме."],["list","Все слова","Весь словарь набора и ваш прогресс по каждому слову."]];
+const MODES=[["mix","Микс","Слова идут волнами по 10: у каждого три этапа — выбор по-испански, перевод на русский, перевод на испанский. Когда вся десятка прошла первый этап, добавляются 10 новых, так что в работе до 30 слов на разных этапах. Ошибка — слово вернётся через несколько ответов. Слова, где ошибка больше чем в одной букве, ещё раз повторяются в самом конце; после верного ответа по-испански слово можно отправить туда кнопкой «На повтор в конце». В конце слова повторяются только вводом по-испански. Слово засчитывается выученным, как только пройдены все три этапа; повторение в конце — отдельный круг. Сначала идут слабые и новые слова."],["cards","Карточки","Посмотрите слово, переверните карточку и честно отметьте, знаете ли вы его."],["mc-ru-es","Выбор: рус → исп","Видите русское слово, выбираете испанское из четырёх похожих вариантов и нажимаете «Проверить». С клавиатуры: 1–4 и Enter."],["mc-es-ru","Выбор: исп → рус","Видите испанское слово, выбираете русский перевод и нажимаете «Проверить»."],["type-es-ru","Ввод: исп → рус","Видите испанское слово, пишете перевод по-русски. Опечатки прощаются, есть кнопка «Я был прав»."],["type-ru-es","Ввод: рус → исп","Видите русское слово, пишете по-испански. Артикль можно не писать, но ударения обязательны."],["pairs","Пары","Соедините пять похожих испанских слов с их переводами."],["mis","Ошибки","Слова, в которых вы ошиблись, в микс-режиме."],["list","Все слова","Весь словарь набора и ваш прогресс по каждому слову."]];
 function updChips(){const c=document.querySelector('[data-m="mis"]');if(c)c.textContent="Ошибки"+(MIS.size?` (${MIS.size})`:"")}
 function start(m,sv){
   cur=null;
   if(m==="mix")mix(W,false,sv);else if(m==="cards")cards("es",sv);else if(m==="pairs")pairs(sv);else if(m==="mis")mistakes(sv);else if(m==="list")listAll();else linear(m,sv);
 }
 function run(m){
-  if(!MODES.some(x=>x[0]===m))m="mix";cur=null;
+  if(!MODES.some(x=>x[0]===m))m="mix";if(hvI>=0)hvBack();cur=null;curMode=m;nav();
   document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.m===m));
   $("#desc").textContent=MODES.find(x=>x[0]===m)[2];
   const sv=m==="list"?null:loadRun(m);
@@ -264,7 +286,8 @@ function go(m){if(location.hash!=="#"+m)location.hash=m;else run(m)}
 migrate();
 $("#modes").innerHTML=MODES.map(([k,t])=>`<button class="chip" type="button" data-m="${k}" aria-pressed="false">${t}</button>`).join("");
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>go(c.dataset.m));
-document.addEventListener("keydown",e=>{if(!cur)return;
+document.addEventListener("keydown",e=>{if(hvI>=0){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();hvBack()}else if(e.key==="ArrowLeft")hvShow(hvI-1);else if(e.key==="ArrowRight")hvShow(hvI+1);return}
+  if(!cur)return;
   if(e.key==="Enter"&&cur.enter&&(!(e.target instanceof HTMLButtonElement)||e.target.classList.contains("opt"))){e.preventDefault();cur.enter()}
   else if(cur.key&&/^[1-4]$/.test(e.key)&&!(e.target instanceof HTMLInputElement))cur.key(+e.key)});
 window.addEventListener("hashchange",()=>run(location.hash.slice(1)));
