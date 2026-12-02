@@ -104,7 +104,9 @@ body.dr-on{overflow:hidden}
 .stage>.opts{margin-top:auto;padding-top:12px}
 .stage>.prompt{min-height:2.4em}
 .stage>#f{flex:1 0 auto;display:flex;flex-direction:column}
-#f>.act{margin-top:auto;padding-top:12px}
+#f>.act{justify-content:flex-end}
+#f>.act .btns{flex-direction:row-reverse}
+#f>.act .fb{flex-basis:100%}
 .stage>.flash{flex:1 0 auto}
 .stage>.end{margin:auto 0}
 }
