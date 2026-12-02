@@ -198,7 +198,7 @@ function finishScreen(title,again,extra){
   $("#ag").onclick=again;const g=$("#gm");if(g)g.onclick=()=>go("mis");cur={enter:again};
 }
 function mix(list,isMis,sv){
-  const mode=isMis?"mis":"mix",K=["mc-ru-es","type-es-ru","type-ru-es"];let lastMc=null,run=0,N,pool,q,learned,rev=false,revN=0,revDone=0,RV=new Set();
+  const mode=isMis?"mis":"mix",K=["mc-ru-es","type-es-ru","type-ru-es"];let N,pool,q,learned,rev=false,revN=0,revDone=0,RV=new Set();
   const take=()=>shuffle(pool.splice(0,10)).map(w=>({w,st:0,f:0,wrong:false}));
   if(sv){N=sv.N;learned=sv.learned;pool=byId(sv.pool);rev=!!sv.rev;revN=sv.revN||0;revDone=sv.revDone||0;RV=new Set((sv.rv||[]).filter(i=>W[i]));q=sv.q.filter(o=>W[o.id]).map(o=>({w:W[o.id],st:o.st,f:o.f,wrong:o.wrong}));
     if(!isMis){N-=sv.lost;if(sv.added.length){if(rev){q.forEach(x=>RV.add(x.w.id));q=[];rev=false;revN=0;revDone=0}pool.push(...shuffle(byId(sv.added)));N+=sv.added.length}}}
@@ -208,8 +208,7 @@ function mix(list,isMis,sv){
     if(!q.length){if(pool.length)q=take();else if(!rev&&RV.size){rev=true;q=shuffle(byId([...RV])).map(w=>({w,st:2,f:0,wrong:false}));revN=q.length;revDone=0;RV.clear();return interlude(revN,step)}
       else{clearRun(mode);return finishScreen(`Все ${N} ${plural(N,"слово","слова","слов")} пройдены!`,()=>start(mode,null),revN?`Повторено в конце: ${revN} ${plural(revN,"слово","слова","слов")}.`:"")}}
     saveRun(mode,{N,learned,pool:ids(pool),q:q.map(x=>({id:x.w.id,st:x.st,f:x.f,wrong:x.wrong})),rev,revN,revDone,rv:[...RV],info:rev?`${isMis?"Ошибки":"Микс"}: повторение ${revDone} из ${revN}`:`${isMis?"Ошибки":"Микс"}: ${lab.toLowerCase()} ${nL()} из ${nN}`});
-    let pi=0;if(lastMc!==null){const want=run<6?lastMc:!lastMc,j=q.findIndex((x,k)=>k<8&&(x.st===0)===want);if(j>=0)pi=j}
-    const it=q.splice(pi,1)[0],prevS=stat(it.w).s,mcNow=it.st===0;run=mcNow===lastMc?run+1:1;lastMc=mcNow;
+    const it=q.shift(),prevS=stat(it.w).s;
     ask(it.w,K[it.st],(ok,big)=>{
       if(big&&!rev)RV.add(it.w.id);
       if(rev&&!ok&&prevS>=3){STATS[it.w.es].s=prevS;store.set(SK,STATS);updProg()}
