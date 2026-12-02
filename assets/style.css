@@ -96,3 +96,12 @@ body.dr-on{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
 @media(max-width:600px){.drawer{padding:12px 12px 0}.dr-body table{font-size:14px}.dbtn{margin-left:auto}}
 .drawer[hidden],.dr-ov[hidden]{display:none}
+
+/* Телефон: карточка на всю высоту экрана, ответы и кнопки внизу — под большим пальцем */
+@media(max-width:600px){
+.wrap>.stagebox{display:flex;flex-direction:column;min-height:calc(100dvh - 40px);margin-bottom:18px}
+.stagebox>.stage:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}
+.stage>.opts,.stage>#f{margin-top:auto;padding-top:12px}
+.stage>.flash{flex:1 0 auto}
+.stage>.end{margin:auto 0}
+}
