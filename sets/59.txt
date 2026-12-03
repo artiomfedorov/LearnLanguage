@@ -43,3 +43,6 @@ la orquesta|оркестр|||la encuesta=опрос;la apuesta=ставка, п�
 ¿Algo que no vi?|Что-то, чего я не видел?|что-то, чего я не видела?;что-то, что я не видел?||¿Algo que no sé?=Что-то, чего я не знаю?;¿Algo que no dije?=Что-то, чего я не сказал?
 la familia te ama|семья тебя любит|твоя семья тебя любит||la familia te llama=семья тебе звонит;la familia te espera=семья тебя ждёт
 ¡Sáquenla de ahí!|Уберите её оттуда!|вытащите её оттуда;достаньте её оттуда||¡Sáquenlo de ahí!=Уберите его оттуда!;¡Déjenla ahí!=Оставьте её там!
+la paz|мир, покой, спокойствие|||la vez=раз;la voz=голос;la luz=свет
+conseguir|достать, раздобыть, добиться, суметь|получить;достичь;добиваться;доставать;раздобыть||seguir=следовать;perseguir=преследовать;construir=строить
+una llamada de trabajo|рабочий созвон, рабочий звонок|звонок по работе;созвон по работе|una reunión online|una llamada perdida=пропущенный звонок;una llamada de teléfono=телефонный звонок;una jornada de trabajo=рабочий день
