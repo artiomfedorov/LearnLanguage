@@ -119,3 +119,5 @@ body.dr-on{overflow:hidden}
 @media(max-width:600px){.stage .nxrow,.stage #f .nxrow{margin-top:auto;padding-top:12px}.stage .act{margin-bottom:0}}
 /* Телефон: варианты ответа внизу карточки, под большим пальцем */
 @media(max-width:600px){.stage>.opts{margin-top:auto;padding-top:16px}.stage>.opts~.nxrow{margin-top:0}}
+/* Выбор из 4 на телефоне: вопрос опускается вниз, прямо над вариантами */
+@media(max-width:600px){.stage:has(>.opts)>.lbl{margin-top:auto}.stage:has(>.opts)>.opts{margin-top:0;padding-top:4px}}
