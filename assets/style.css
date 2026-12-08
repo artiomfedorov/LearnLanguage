@@ -99,7 +99,7 @@ body.dr-on{overflow:hidden}
 
 /* Телефон: карточка на всю высоту экрана, ответы и кнопки внизу — под большим пальцем */
 @media(max-width:600px){
-.wrap>.stagebox{display:flex;flex-direction:column;min-height:calc(100dvh - 40px);margin-bottom:18px}
+.wrap>.stagebox{display:flex;flex-direction:column;min-height:calc(100svh - 40px);min-height:calc(var(--app-h,100svh) - 40px);margin-bottom:18px}
 .stagebox>.stage:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}
 .stage>.prompt{min-height:2.4em}
 .stage>#f{flex:1 0 auto;display:flex;flex-direction:column}

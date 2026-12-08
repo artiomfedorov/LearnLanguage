@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-visual">
 <title>Испанский тренажёр</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#f28a17">
-<link rel="stylesheet" href="assets/style.css?v=17">
+<link rel="stylesheet" href="assets/style.css?v=18">
 </head>
 <body>
 <div class="wrap">
@@ -35,6 +35,8 @@
   <p class="foot">Прогресс и ошибки хранятся только в этом браузере: на другом устройстве будет свой прогресс.</p>
 </div>
 <script>
+/* Высота карточки = полная высота экрана; клавиатура её не уменьшает (растёт только при той же ширине, сбрасывается при повороте) */
+(()=>{let w=0,h=0;const R=document.documentElement,set=()=>{const iw=innerWidth,ih=innerHeight;if(iw!==w){w=iw;h=ih}else if(ih>h)h=ih;else return;R.style.setProperty("--app-h",h+"px")};set();addEventListener("resize",set);addEventListener("orientationchange",()=>{w=0;setTimeout(set,350)})})();
 {
 const qs=new URLSearchParams(location.search);
 const fail=msg=>{document.getElementById("stage").innerHTML=`<div class="end"><div class="big">${msg}</div><p class="sub"><a href="./">Все тренажёры</a></p></div>`};
