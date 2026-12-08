@@ -1,0 +1,50 @@
+acordarse|помнить, вспоминать|вспомнить||acostarse=ложиться спать;acercarse=приближаться
+olvidar|забывать|забыть||invitar=приглашать;ordenar=приводить в порядок
+darse cuenta|осознать, заметить|понять;осознавать;замечать||darse prisa=торопиться;darse la vuelta=оборачиваться
+intentar|пытаться|попытаться;стараться||inventar=изобретать;aumentar=увеличивать
+conseguir|добиться, достать|получить;достичь;добиваться||seguir=следовать;perseguir=преследовать
+quedarse|оставаться|остаться||quejarse=жаловаться;quemarse=обжечься
+devolver|возвращать (вещь)|вернуть||envolver=заворачивать;resolver=решать
+dejar|оставлять, позволять|оставить;разрешать;позволить||bajar=спускаться;tejer=вязать
+elegir|выбирать|выбрать||exigir=требовать;dirigir=руководить
+sentir|чувствовать, сожалеть|почувствовать||mentir=лгать;sentar=сажать
+preocuparse|волноваться|беспокоиться||ocuparse=заниматься;recuperarse=выздоравливать
+enfadarse|сердиться|злиться;рассердиться|enojarse|cansarse=уставать;enamorarse=влюбляться
+mudarse|переезжать|переехать||ducharse=принимать душ;mojarse=промокать
+alquilar|снимать (жильё)|арендовать;снять||aliviar=облегчать;apilar=складывать стопкой
+apetecer|хотеться|хочется||aparecer=появляться;padecer=страдать
+el recuerdo|воспоминание|||el acuerdo=соглашение;el recurso=ресурс
+la cita|встреча, запись (к врачу)|свидание||la cinta=лента;la tila=липовый чай
+el sueldo|зарплата|||el suelo=пол;el suegro=свёкор, тесть
+la factura|счёт, квитанция|чек||la fractura=перелом;la fachada=фасад
+el barrio|район|||el barro=грязь;el barril=бочка
+el ruido|шум|||el nido=гнездо;el ruedo=арена
+la queja|жалоба|||la oreja=ухо;la abeja=пчела
+el atasco|пробка (на дороге)||el embotellamiento|el ataque=атака;el asco=отвращение
+la mudanza|переезд|||la matanza=бойня;la alabanza=похвала
+agradable|приятный|||amable=любезный;adorable=очаровательный
+cómodo|удобный|||cálido=тёплый;sólido=твёрдый
+lleno|полный|||lento=медленный;ileso=невредимый
+de repente|вдруг|внезапно|de pronto|de frente=лицом к лицу;de nuevo=снова
+sin embargo|однако|тем не менее|no obstante|sin duda=несомненно;sin querer=нечаянно
+en cuanto|как только|||en cambio=зато;en tanto=пока
+cumplir|выполнять, исполняться (о годах)|исполнить;выполнить||cubrir=покрывать;compartir=делиться
+aprovechar|пользоваться (случаем)|воспользоваться||aprobar=одобрять;aparcar=парковаться
+parecer|казаться|||padecer=страдать;perecer=погибать
+echar de menos|скучать|скучать по||echar la culpa=обвинять;echar una mano=помочь
+tardar|долго делать, задерживаться|задержаться;опаздывать||guardar=хранить;tirar=бросать
+ahorrar|экономить, копить|сэкономить;копить||ahogar=топить;honrar=чтить
+gastar|тратить|потратить||gustar=нравиться;agotar=исчерпывать
+cobrar|получать (деньги), брать плату|получить зарплату||sobrar=быть лишним;colgar=вешать
+reservar|бронировать|забронировать||observar=наблюдать;conservar=сохранять
+probar|пробовать, примерять|попробовать;примерить||aprobar=одобрять;robar=красть
+el plazo|срок|||el plato=тарелка;el lazo=бант
+la ventaja|преимущество|||la ventana=окно;la venganza=месть
+el ambiente|атмосфера, обстановка|||el accidente=авария;el pendiente=серьга
+la costumbre|привычка, обычай|традиция||la cumbre=вершина;la lumbre=огонь
+el éxito|успех|||el exilio=изгнание;el tránsito=движение
+la vivienda|жильё|||la vianda=еда;la tienda=магазин
+disponible|доступный, свободный|в наличии||discutible=спорный;posible=возможный
+sencillo|простой|несложный||amarillo=жёлтый;sensible=чувствительный
+a menudo|часто||con frecuencia|a medias=наполовину;a mano=вручную
+a pesar de|несмотря на|||a partir de=начиная с;a punto de=вот-вот
