@@ -112,3 +112,8 @@ body.dr-on{overflow:hidden}
 .stage>.flash{flex:1 0 auto}
 .stage>.end{margin:auto 0}
 }
+.nxrow{display:flex;justify-content:flex-end;margin-top:12px}
+.nxa{font:inherit;font-size:20px;font-weight:700;line-height:1;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.nxa:disabled{background:transparent;color:var(--muted);border-color:var(--line);opacity:.6;cursor:default}
+.act .btns:empty{display:none}
+@media(max-width:600px){.stage .nxrow,.stage #f .nxrow{margin-top:auto;padding-top:12px}.stage .act{margin-bottom:0}}

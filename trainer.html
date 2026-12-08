@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#f28a17">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
 <div class="wrap">
@@ -113,7 +113,7 @@ function drClose(){if($("#dr").hidden)return;$("#dr").classList.remove("open");$
 const HK=m=>"espanol-hist-"+SET.id+"-"+m,HIST={};
 const hist=m=>HIST[m]||(HIST[m]=store.get(HK(m))||[]);
 function histAdd(res,ok){const inp=$("#in");if(inp)inp.setAttribute("value",inp.value);
-  const c=S.cloneNode(true);c.querySelectorAll("#btns,.meta,.bar").forEach(e=>e.remove());c.querySelectorAll(".shake").forEach(e=>e.classList.remove("shake"));c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  const c=S.cloneNode(true);c.querySelectorAll("#btns,.nxrow,.meta,.bar").forEach(e=>e.remove());c.querySelectorAll(".shake").forEach(e=>e.classList.remove("shake"));c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
   if(res&&!ok){const n=c.querySelector(".fb");if(n)n.insertAdjacentHTML("beforeend",`<div class="note">Засчитано кнопкой «Я был прав»</div>`)}
   const h=hist(curMode);h.push(c.innerHTML);if(h.length>30)h.splice(0,h.length-30);store.set(HK(curMode),h);nav()}
 function nav(){const N=$("#hnav"),h=hist(curMode);
@@ -132,7 +132,7 @@ function ask(w,kind,done,hd,canMark,skip){
     if(d.length<3)for(const o of distractors(w,toEs)){if(d.length>=3)break;if(!d.some(x=>x.t===o.t))d.push(o)}
     opts=shuffle([{t:toEs?w.es:w.ru,ok:true},...d.map(o=>({t:o.t,ok:false,gl:o.gl}))])}
   const skBtn=skip?`<button class="btn" type="button" id="skp">Пропустить</button>`:"";
-  const act=b=>`<div class="act"><div class="btns" id="btns">${b}</div><div class="fb" id="fb" aria-live="polite"></div></div>`;
+  const act=b=>`<div class="act"><div class="btns" id="btns">${b}</div><div class="fb" id="fb" aria-live="polite"></div></div><div class="nxrow"><button class="nxa" type="button" id="nx" disabled aria-label="Дальше" title="Дальше">→</button></div>`;
   S.innerHTML=hd+`<div class="lbl">${LBL[kind]}</div><div class="prompt"><span>${esc(toEs?w.ru:w.es)}</span></div>`+
    (mc?`<div class="opts">${opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}" aria-pressed="false"><kbd>${i+1}</kbd><span>${esc(o.t)}</span></button>`).join("")}</div>`+act(`<button class="btn main" type="button" id="ck">Проверить</button>${skBtn}`)
    :`<form id="f" autocomplete="off"><input type="text" id="in" placeholder="${toEs?"Ответ по-испански":"Ответ по-русски"}" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${toEs?"es":"ru"}" aria-label="Ваш ответ">${toEs?`<div class="acc" aria-label="Буквы с ударением">${"áéíóúñü¿¡".split("").map(c=>`<button type="button" data-ch="${c}">${c}</button>`).join("")}</div>`:""}`+act(`<button class="btn main" type="submit" id="ck">Проверить</button><button class="btn" type="button" id="idk">Не знаю</button>${skBtn}`)+`</form>`);
@@ -140,7 +140,7 @@ function ask(w,kind,done,hd,canMark,skip){
   const clearHint=()=>{if(!fin){const fb=$("#fb");fb.className="fb";fb.textContent=""}};
   const finish=(ok,html,override,big)=>{fin=true;const fb=$("#fb");fb.className="fb "+(ok?"ok":"bad");fb.innerHTML=`<div>${html}</div>`;
     if(!ok)S.querySelector(".prompt").classList.add("shake");
-    $("#btns").innerHTML=`<button class="btn main" type="button" id="nx">Дальше →</button>`+(override?`<button class="btn" type="button" id="ov">Я был прав</button>`:"")+(ok&&canMark&&kind==="type-ru-es"?`<button class="btn" type="button" id="mk" aria-pressed="false">На повтор в конце</button>`:"");
+    $("#btns").innerHTML=(override?`<button class="btn" type="button" id="ov">Я был прав</button>`:"")+(ok&&canMark&&kind==="type-ru-es"?`<button class="btn" type="button" id="mk" aria-pressed="false">На повтор в конце</button>`:"");$("#nx").disabled=false;
     let res=ok,gone=false,marked=false;const go=()=>{if(gone)return;gone=true;cur=null;rec(w,res);histAdd(res,ok);done(res,marked||(!res&&!!big))};
     const mk=$("#mk");if(mk)mk.onclick=()=>{marked=!marked;mk.setAttribute("aria-pressed",marked);mk.textContent=marked?"✓ Будет повтор в конце":"На повтор в конце";$("#nx").focus({preventScroll:true})};
     $("#nx").onclick=go;if(override)$("#ov").onclick=()=>{res=true;go()};
