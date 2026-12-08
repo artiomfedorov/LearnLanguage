@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#f28a17">
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
 <div class="wrap">
@@ -35,8 +35,10 @@
   <p class="foot">Прогресс и ошибки хранятся только в этом браузере: на другом устройстве будет свой прогресс.</p>
 </div>
 <script>
-/* Высота карточки = полная высота экрана; клавиатура её не уменьшает (растёт только при той же ширине, сбрасывается при повороте) */
-(()=>{let w=0,h=0;const R=document.documentElement,set=()=>{const iw=innerWidth,ih=innerHeight;if(iw!==w){w=iw;h=ih}else if(ih>h)h=ih;else return;R.style.setProperty("--app-h",h+"px")};set();addEventListener("resize",set);addEventListener("orientationchange",()=>{w=0;setTimeout(set,350)})})();
+/* Карточка занимает место между шапкой страницы и низом экрана (при показанных панелях браузера, 100svh); клавиатура её не сжимает */
+(()=>{const R=document.documentElement,p=document.createElement("div");p.style.cssText="position:absolute;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+const fit=()=>{const b=document.querySelector(".stagebox");if(!b||!document.body)return;if(!p.isConnected)document.body.appendChild(p);const top=b.getBoundingClientRect().top+scrollY;R.style.setProperty("--app-h",Math.max(320,p.offsetHeight-top-12)+"px")};
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",fit):fit();addEventListener("load",fit);addEventListener("resize",fit);if(document.fonts)document.fonts.ready.then(fit)})();
 {
 const qs=new URLSearchParams(location.search);
 const fail=msg=>{document.getElementById("stage").innerHTML=`<div class="end"><div class="big">${msg}</div><p class="sub"><a href="./">Все тренажёры</a></p></div>`};
