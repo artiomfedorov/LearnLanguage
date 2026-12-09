@@ -179,12 +179,17 @@ const status=w=>{const s=stat(w);return s.s>=3?"learned":s.w>0?"weak":s.r>0?"pro
 const TAG={learned:"выучено",weak:"слабое",prog:"в процессе",new:"новое"};
 function rec(w,ok){const s=Object.assign({},stat(w));s.t=Date.now();if(ok){s.r++;s.s++}else{s.w++;s.s=0}STATS[w.es]=s;store.set(SK,STATS);updProg()}
 function updProg(){const n=W.filter(w=>status(w)==="learned").length;$("#prog").textContent=`выучено ${n} из ${W.length}`}
+const coreEs=s=>" "+s.toLowerCase().replace(/[¡!¿?.,;:«»"()]/g," ").replace(/\s+/g," ").trim().replace(/^(el|la|los|las|un|una|unos|unas) /,"")+" ";
+const PAR=W.map(c=>{const cc=coreEs(c.es);return W.filter(p=>{if(p===c)return false;const pc=coreEs(p.es);return pc.length>4&&cc.length>pc.length&&cc.includes(pc)}).map(p=>p.id)});
+function fixOrd(arr,get){get=get||(x=>x);const byW=new Map(arr.map(x=>[get(x).id,x])),done=new Set(),out=[];
+  const put=(x,path)=>{const id=get(x).id;if(done.has(id)||path.has(id))return;path.add(id);PAR[id].forEach(p=>{if(byW.has(p))put(byW.get(p),path)});done.add(id);out.push(x)};
+  arr.forEach(x=>put(x,new Set()));return out}
 function order(list,all){
   const g={weak:[],prog:[],new:[],learned:[]};list.forEach(w=>g[status(w)].push(w));
   const ratio=w=>{const s=stat(w);return(s.w+1)/(s.r+1)};
   g.weak=shuffle(g.weak).sort((a,b)=>ratio(b)-ratio(a));g.learned.sort((a,b)=>stat(a).t-stat(b).t);
   const rest=[...g.weak,...shuffle(g.prog),...shuffle(g.new)];
-  return all||!rest.length?[...rest,...g.learned]:[...rest,...g.learned.slice(0,5)];
+  return fixOrd(all||!rest.length?[...rest,...g.learned]:[...rest,...g.learned.slice(0,5)]);
 }
 const runKey=m=>"espanol-run-"+SET.id+"-"+m;
 const RF=["pool","q","rv","seen"],enc=x=>x&&typeof x==="object"?Object.assign({},x,{id:W[x.id].es}):W[x].es;
@@ -205,7 +210,7 @@ function finishScreen(title,again,extra){
 }
 function mix(list,isMis,sv){
   const mode=isMis?"mis":"mix",K=["mc-ru-es","type-es-ru","type-ru-es"];let later=[],N,pool,q,learned,rev=false,revN=0,revDone=0,RV=new Set();
-  const take=()=>shuffle(pool.splice(0,10)).map(w=>({w,st:0,f:0,wrong:false}));
+  const take=()=>fixOrd(shuffle(pool.splice(0,10))).map(w=>({w,st:0,f:0,wrong:false}));
   if(sv){N=sv.N;learned=sv.learned;pool=byId(sv.pool);rev=!!sv.rev;revN=sv.revN||0;revDone=sv.revDone||0;RV=new Set((sv.rv||[]).filter(i=>W[i]));q=sv.q.filter(o=>W[o.id]).map(o=>({w:W[o.id],st:o.st,f:o.f,wrong:o.wrong}));later=(sv.later||[]).filter(o=>W[o.id]).map(o=>({w:W[o.id],st:o.st,f:o.f,wrong:o.wrong}));
     if(!isMis){N-=sv.lost;if(sv.added.length){if(rev){q.forEach(x=>RV.add(x.w.id));q=[];rev=false;revN=0;revDone=0}pool.push(...shuffle(byId(sv.added)));N+=sv.added.length}}}
   else{pool=order(list,isMis);N=pool.length;learned=0;q=take()}
