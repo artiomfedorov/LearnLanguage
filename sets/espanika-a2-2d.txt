@@ -1,0 +1,55 @@
+la ruta|маршрут, дорога, путь|||la rueda=колесо;la rutina=рутина;la fruta=фрукт
+la llanura|равнина|||la llanta=шина;la locura=безумие;la anchura=ширина
+la colina|холм, возвышенность|||la cocina=кухня;la colilla=окурок;la coleta=хвостик (причёска)
+la cordillera|горная цепь, хребет|||la carretera=шоссе;la cartelera=афиша;la cordialidad=радушие
+el lago|озеро|||el lazo=бант;el largo=длина;el trago=глоток
+el desierto|пустыня|||el despierto=бодрствующий;el concierto=концерт;el injerto=прививка (растения)
+el bosque|лес|||el bloque=блок;el boquete=дыра;el bote=лодка
+la huerta|огород|||la puerta=дверь;la oferta=предложение;la huelga=забастовка
+el jardín|сад, парк|||el jazmín=жасмин;el patín=конёк;el violín=скрипка
+el patio|внутренний дворик|дворик;двор||el palio=балдахин;el pato=утка;el podio=пьедестал
+el paraíso|рай|||el paraguas=зонт;el permiso=разрешение;el paraje=местность
+el viento|ветер|||el vientre=живот;el asiento=сиденье;el invento=изобретение
+el oso|медведь|||el ocio=досуг;el hoyo=яма
+el lobo|волк|||el robo=кража;el globo=воздушный шар;el lomo=спина (животного)
+el tramo|участок (земли, пути)|отрезок;участок||el trato=обращение;el tronco=ствол;el ramo=букет
+la conclusión|вывод, заключение|||la confusión=путаница;la concesión=уступка;la inclusión=включение
+la conciencia|сознание, совесть, сознательность|||la paciencia=терпение;la ciencia=наука;la coincidencia=совпадение
+el peligro|опасность, угроза|||el pellizco=щипок;el peregrino=паломник;el pelirrojo=рыжий
+el icono|икона, образ; иконка (веб)|икона;образ;иконка|el ícono|el tono=тон;el cono=конус;el abono=удобрение
+el oficio|занятие, дело, профессия|ремесло||el orificio=отверстие;el edificio=здание;el ocio=досуг
+el hombro|плечо|||el hombre=мужчина;el hambre=голод;el asombro=изумление
+el propietario|собственник, владелец|||el propósito=цель;el proletario=пролетарий;el prestatario=заёмщик
+la fama|известность, слава, репутация|||la rama=ветка;la cama=кровать;la llama=пламя
+el sueldo|заработная плата|зарплата;жалованье||el suelo=пол;el sueño=сон;el saldo=остаток
+el dúo|дуэт|||el búho=филин;el día=день;el duelo=дуэль
+la gira|гастроли, турне|тур||la jira=пикник;la tira=полоска;la guía=путеводитель
+el inventor|изобретатель|||el inversor=инвестор;el invento=изобретение;el inventario=инвентарь
+la ciudadela|цитадель|||la ciudadanía=гражданство;la ciruela=слива;la clientela=клиентура
+la corte|королевский двор, суд|двор;суд||la suerte=удача;la torre=башня;la muerte=смерть
+el rey|король|||el buey=вол;el reo=подсудимый
+la reina|королева|||la resina=смола;la rima=рифма;la ruina=руина
+el espectador|зритель|||el especulador=спекулянт;el despertador=будильник;el espectáculo=спектакль
+proporcionar|предоставлять, обеспечивать|||proponer=предлагать;promocionar=продвигать;posicionar=размещать
+extraído|извлечённый|||extraviado=затерявшийся;extrañado=удивлённый;atraído=привлечённый
+tramitar|оформлять, рассматривать|||transitar=проезжать;transmitir=передавать;trasnochar=не спать ночью
+cruzar|пересекать|переходить||crujir=хрустеть;cruzarse=встречаться по пути;rozar=задевать
+estropear|портить, ломать, повреждать|сломать;испортить;повредить||estrenar=использовать впервые;atropellar=сбивать (машиной);estrellar=разбивать
+exiliar|отправлять в ссылку, изгонять|ссылать;выслать|exilar|auxiliar=помогать;conciliar=примирять;afiliar=принимать в члены
+sacar|доставать, вынимать, выгуливать|||secar=сушить;saltar=прыгать;saciar=насыщать
+componer|составлять, сочинять|||comprometer=компрометировать;suponer=предполагать;posponer=откладывать
+conquistar|завоевывать, покорять|||consistir=состоять;conversar=беседовать;contrastar=контрастировать
+grabar|записывать|||gravar=облагать налогом;agravar=усугублять;trabar=сцеплять
+observar|наблюдать, рассматривать|||conservar=сохранять;reservar=бронировать;absorber=поглощать
+apreciar|ценить, оценивать|||apremiar=торопить;despreciar=презирать;apretar=сжимать
+residir|проживать, находиться|||resistir=сопротивляться;presidir=председательствовать;rescindir=расторгать
+instalarse|располагаться, устраиваться|||instruirse=обучаться;inscribirse=записываться;inmolarse=жертвовать собой
+hallarse|находиться, быть расположенным|||callarse=замолчать;hartarse=пресытиться;hincharse=опухать
+trasladarse|переезжать|перемещаться||trasnocharse=засидеться допоздна;trastornarse=помешаться;trasplantarse=пересаживаться
+alejarse|уйти, удалиться|отдалиться;отойти||alegrarse=радоваться;alojarse=размещаться (на ночлег);aquejarse=жаловаться
+distinguir|отличать, различать|||extinguir=тушить;distribuir=распределять;distraer=отвлекать
+a causa de|по причине, из-за|||a costa de=за счёт;a cargo de=на попечении;a falta de=за неимением
+a partir de|начиная с, исходя из|||a pesar de=несмотря на;a punto de=вот-вот;a través de=через
+válido|действительный, имеющий (законную) силу|||valioso=ценный;cálido=тёплый
+diverso|различный, разнообразный|||divertido=весёлый;disperso=рассеянный;inverso=обратный
+porteño|житель Буэнос-Айреса; портовый|житель Буэнос-Айреса;портовый||portero=вратарь;pequeño=маленький;norteño=северянин
